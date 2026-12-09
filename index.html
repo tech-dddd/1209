@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기술·가정 | 식품 표시 읽기</title>
+<style>
+:root{color-scheme:dark;--ink:#f6faf4;--muted:#b9cdd0;--mint:#aef1c0;--line:#385259;--panel:#193439}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 95% 0%,#23464a,#102629 62%);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;min-height:100dvh;display:flex;flex-direction:column;word-break:keep-all}
+[hidden]{display:none!important}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(.8rem,2.3vw,2rem) clamp(1rem,5vw,6rem)}
+header{border-bottom:1px solid var(--line);color:var(--mint);font-weight:800;font-size:clamp(1rem,1.65vw,1.8rem)}
+footer{border-top:1px solid var(--line);flex-wrap:wrap}
+main{flex:1;display:grid;align-items:center;padding:clamp(1rem,3vw,3rem) clamp(1rem,7vw,8rem)}
+h1,h2,p{margin:0} h1,h2{line-height:1.15;letter-spacing:-.055em;font-size:clamp(2.5rem,6vw,7rem)}
+.hero h1{font-size:clamp(3rem,9vw,10rem)}
+p{line-height:1.45;font-size:clamp(1.2rem,2.65vw,3rem)}
+.slide>*+*{margin-top:clamp(.75rem,2vw,2rem)}
+.kicker{color:var(--mint);font-size:clamp(1rem,1.7vw,1.8rem);font-weight:800}
+.cards,.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.75rem,2vw,2rem)}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:1rem;padding:clamp(.9rem,2.1vw,2.5rem)}
+.card strong,.accent{color:var(--mint)}
+.card strong{display:block;font-size:clamp(1.5rem,3.4vw,3.8rem);margin-bottom:.4em}
+.note,#count{color:var(--muted)}
+button{font:inherit;font-weight:800;color:var(--ink);background:#203d41;border:1px solid #527078;border-radius:.65rem;padding:.5em .9em;cursor:pointer;min-height:44px}
+button:focus-visible,h1:focus-visible,h2:focus-visible{outline:3px solid #ffdc88;outline-offset:4px}
+button:disabled{opacity:.42;cursor:default}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;font-size:clamp(1rem,1.35vw,1.5rem)}
+#answerButton{background:var(--mint);color:#132d24;font-size:clamp(1.1rem,1.8vw,1.9rem);margin-top:1rem}
+.pack{align-self:center;background:#f4f6e9;color:#18352e;border-radius:.6rem;border-top:.65rem solid #9ed2b2;padding:clamp(.8rem,2vw,2rem)}
+.pack h3{font-size:clamp(1.2rem,2.3vw,2.6rem);margin:0 0 .35em}
+.pack p,.quiz p{font-size:clamp(1.1rem,2.15vw,2.4rem)}
+.pack p{padding:.25em .35em;border-radius:.3rem}
+.solved .pack .target{background:#ffdf83}
+#answer{margin-top:.65rem;font-weight:800;color:var(--mint)}
+.entry-form,.quiz-form{display:grid;gap:.55rem;font-size:clamp(1rem,1.35vw,1.4rem)}
+.entry-fields{display:grid;grid-template-columns:minmax(5rem,1fr) minmax(0,2fr);gap:.65rem}
+.entry-form label,.quiz-form label{display:grid;gap:.25rem}
+input{width:100%;min-height:44px;border:1px solid #76989b;border-radius:.5rem;
+background:#102629;color:var(--ink);font:inherit;padding:.45em .65em}
+.primary{background:var(--mint);color:#132d24;justify-self:start}
+.launch-link{display:inline-block;border-radius:.65rem;padding:.65em .9em;font-weight:800}
+.status{font-size:inherit;color:#ffdf83}
+#quiz h2{font-size:clamp(2rem,5vw,5rem)}
+.intro-layout{display:grid;align-items:center;grid-template-columns:1.15fr 1fr;gap:clamp(1rem,4vw,5rem)}
+.intro-copy>*+*{margin-top:clamp(.65rem,1.5vw,1.5rem)}
+.intro-copy button{font-size:clamp(1rem,1.45vw,1.5rem)}
+.intro-pack{position:relative;isolation:isolate;overflow:hidden;background:#eff6e8;color:#18352e;
+border-radius:1.2rem;border-top:.7rem solid #83bc9a;padding:clamp(1rem,3vw,3rem);
+box-shadow:0 1rem 3rem #071b1c70}
+.intro-pack p{font-size:clamp(1rem,2vw,2.3rem);padding:.38em 0}
+.intro-pack .product{font-weight:800;font-size:clamp(1.45rem,3vw,3.4rem)}
+.intro-pack .date-label{display:grid;gap:.1em;margin:.35em 0;padding:.4em .65em;border-radius:.5em;
+background:#ffe08b;outline:3px solid #a56813;outline-offset:-3px;font-weight:800}
+.date-label time{font-size:1.3em;font-variant-numeric:tabular-nums}
+.scan-line{position:absolute;inset-inline:0;top:0;height:3px;opacity:0;pointer-events:none;
+background:#16734b;box-shadow:0 0 1rem .3rem #5cdf9c}
+.motion .scan-line{animation:scan 1.65s ease-in-out both}
+.motion .date-label{animation:mark 2.1s ease-out both}
+@keyframes scan{
+  0%{top:4%;opacity:0}
+  15%{opacity:1}
+  82%{top:57%;opacity:1}
+  100%{top:57%;opacity:0}
+}
+@keyframes mark{
+  0%,65%{background:#e2ebdc;outline-color:transparent}
+  80%{background:#fff0b2;outline-color:#a56813}
+  100%{background:#ffe08b;outline-color:#a56813}
+}
+@media(prefers-reduced-motion:reduce){
+  .motion .scan-line,.motion .date-label{animation:none}
+  #replay{display:none}
+}
+@media(max-width:800px){.intro-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.cards,.quiz{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><span>기술·가정</span><button id="fullscreen" type="button">전체 화면</button></header>
+<main>
+<section class="slide" id="intro" aria-labelledby="intro-title">
+<div class="intro-layout">
+<div class="intro-copy">
+<p class="kicker">수업 시작</p>
+<h1 id="intro-title" tabindex="-1">소비기한을<br>찾아볼까요?</h1>
+<p>포장에서 <strong class="accent">‘소비기한’ 옆 날짜</strong>를 확인해요.</p>
+<a id="launch" class="primary launch-link" href="https://script.google.com/macros/s/AKfycby7Tgj0kRIx_XstEnOLdKIVps0iDzvMQNKE4Ej0XFyjpr9IiUcLvT3tiSRJRWxITD6w/exec" target="_top">웹 앱에서 입장하기</a>
+<form class="entry-form" id="entry" hidden>
+<div class="entry-fields">
+<label>번호 <input id="number" name="number" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required></label>
+<label>이름 <input id="name" name="name" maxlength="40" autocomplete="name" required></label>
+</div>
+<button type="submit" class="primary">입장하기</button>
+</form>
+<button id="replay" type="button">모션 다시 보기</button>
+</div>
+<div class="intro-pack motion" id="intro-pack" aria-label="식품 포장 표시 예시">
+<p class="product">요구르트</p>
+<p>내용량 100 mL</p>
+<p class="date-label">소비기한 <time datetime="2026-12-22">2026.12.22</time></p>
+<p>냉장 보관</p>
+<span class="scan-line" aria-hidden="true"></span>
+</div>
+</div>
+</section>
+<section class="slide hero" aria-labelledby="title" hidden>
+<p class="kicker">오늘의 수업</p>
+<h1 id="title" tabindex="-1">식품 표시 읽기</h1>
+<p>소비기한, 영양성분표, 보관 방법을 확인해 봅시다.</p>
+</section>
+<section class="slide" aria-labelledby="date" hidden>
+<h2 id="date" tabindex="-1">소비기한이란?</h2>
+<p>2023년부터 유통기한 대신 <strong class="accent">소비기한</strong>을 표시해요.</p>
+<div class="card"><p>표시된 <b>보관 방법을 지켰을 때</b> 먹어도 되는 기한이에요.</p></div>
+</section>
+<section class="slide" aria-labelledby="nutrition" hidden>
+<h2 id="nutrition" tabindex="-1">영양성분표의 %</h2>
+<p><strong class="accent">1일 영양성분 기준치</strong>에 대한 비율이에요.</p>
+<div class="card"><strong>예시 · 나트륨 10%</strong><p>표시된 나트륨 양이 1일 나트륨 기준치의 10%라는 뜻이에요.</p></div>
+</section>
+<section class="slide" aria-labelledby="storage" hidden>
+<h2 id="storage" tabindex="-1">보관 방법도 확인해요</h2>
+<p>표시된 방법대로 보관해야 <strong class="accent">소비기한을 적용</strong>할 수 있어요.</p>
+<div class="cards">
+<div class="card"><strong>냉장 보관</strong><p>냉장실에 넣어요.</p></div>
+<div class="card"><strong>냉동 보관</strong><p>냉동실에 넣어요.</p></div>
+</div>
+</section>
+<section class="slide" id="quiz" aria-labelledby="question" hidden>
+<p class="kicker">마무리 퀴즈</p>
+<h2 id="question" tabindex="-1">우유 팩에서 찾아봐요</h2>
+<div class="quiz">
+<div>
+<form id="quiz-form" class="quiz-form">
+<label>① 소비기한은 언제까지인가요? <input id="date-answer" maxlength="80" required></label>
+<label>② 어떻게 보관해야 하나요? <input id="storage-answer" maxlength="80" required></label>
+<button id="submit-answer" class="primary" type="submit">답 제출</button>
+<p id="submit-status" class="status" role="status"></p>
+</form>
+<button id="answerButton" type="button" aria-expanded="false" aria-controls="answer" hidden>정답 공개</button>
+<div aria-live="polite"><p id="answer" hidden>① 2026년 12월 18일까지<br>② 냉장 보관</p></div></div>
+<div class="pack" aria-label="퀴즈용 우유 팩 표시 예시"><h3>우유 팩 표시 예시</h3><p>내용량 200 mL</p><p class="target">소비기한 2026.12.18</p><p class="target">보관 방법 냉장 보관</p></div>
+</div>
+</section>
+</main>
+<footer>
+<strong id="count" aria-live="polite">1 / 6</strong>
+<nav class="controls" aria-label="슬라이드 이동">
+<button id="previous" type="button" disabled>← 이전</button>
+<button id="next" type="button" disabled>다음 →</button>
+</nav>
+</footer>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const byId = id => document.getElementById(id);
+const previous = byId('previous');
+const next = byId('next');
+const quiz = byId('quiz');
+const answer = byId('answer');
+const answerButton = byId('answerButton');
+const fullscreen = byId('fullscreen');
+let current = 0;
+let student = null;
+let submissionId = null;
+const entryForm = byId('entry');
+const quizForm = byId('quiz-form');
+const submitButton = byId('submit-answer');
+const submitStatus = byId('submit-status');
+const scriptRunner = globalThis.google?.script?.run;
+if (scriptRunner) {
+  byId('launch').hidden = true;
+  entryForm.hidden = false;
+}
+
+byId('name').addEventListener('input', event => event.target.setCustomValidity(''));
+entryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const nameInput = byId('name');
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameInput.setCustomValidity('이름을 입력해 주세요.');
+    nameInput.reportValidity();
+    return;
+  }
+  student = {number: byId('number').value, name};
+  submissionId = globalThis.crypto?.randomUUID?.() ??
+    (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+  entryForm.querySelectorAll('input, button').forEach(control => control.disabled = true);
+  move(1);
+});
+
+const answers = [byId('date-answer'), byId('storage-answer')];
+answers.forEach(input => input.addEventListener('input', () => input.setCustomValidity('')));
+quizForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!student || submitButton.disabled) return;
+  const empty = answers.find(input => !input.value.trim());
+  if (empty) {
+    empty.setCustomValidity('답을 입력해 주세요.');
+    empty.reportValidity();
+    return;
+  }
+  if (!scriptRunner) {
+    submitStatus.textContent = '선생님이 공유한 웹 앱 주소로 열면 답을 제출할 수 있어요.';
+    return;
+  }
+  const [dateAnswer, storageAnswer] = answers.map(input => input.value.trim());
+  submitButton.disabled = true;
+  answers.forEach(input => input.readOnly = true);
+  submitStatus.textContent = '구글 시트에 기록하는 중…';
+  scriptRunner.withSuccessHandler(() => {
+    submitStatus.textContent = '답을 제출했어요.';
+    answerButton.hidden = false;
+  }).withFailureHandler(() => {
+    submitStatus.textContent = '제출을 확인하지 못했어요. 답 제출을 다시 눌러 주세요.';
+    submitButton.disabled = false;
+    answers.forEach(input => input.readOnly = false);
+  }).submitQuiz({...student, submissionId, dateAnswer, storageAnswer});
+});
+
+const introPack = byId('intro-pack');
+byId('replay').addEventListener('click', () => {
+  introPack.classList.remove('motion');
+  void introPack.offsetWidth;
+  introPack.classList.add('motion');
+});
+
+function showAnswer(visible) {
+  answer.hidden = !visible;
+  quiz.classList.toggle('solved', visible);
+  answerButton.setAttribute('aria-expanded', String(visible));
+  answerButton.textContent = visible ? '정답 숨기기' : '정답 공개';
+}
+
+function move(step) {
+  if (!student) return;
+  const target = current + step;
+  if (target < 0 || target >= slides.length || target === current) return;
+  slides[current].hidden = true;
+  current = target;
+  showAnswer(false);
+  slides[current].hidden = false;
+  byId('count').textContent = (current + 1) + ' / ' + slides.length;
+  previous.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  slides[current].querySelector('h1, h2').focus({preventScroll:true});
+}
+
+previous.addEventListener('click', () => move(-1));
+next.addEventListener('click', () => move(1));
+answerButton.addEventListener('click', () => showAnswer(answer.hidden));
+document.addEventListener('keydown', event => {
+  if (event.target instanceof HTMLInputElement) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const steps = {ArrowLeft:-1, ArrowRight:1, Home:-current, End:slides.length-1-current};
+  if (!Object.hasOwn(steps, event.key)) return;
+  event.preventDefault();
+  move(steps[event.key]);
+});
+
+if (!document.fullscreenEnabled) fullscreen.hidden = true;
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.textContent = '전체 화면 전환 실패';
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement ? '전체 화면 종료' : '전체 화면';
+});
+</script>
+</body>
+</html>
